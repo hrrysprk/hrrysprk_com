@@ -423,8 +423,18 @@
       transform: none;
     }
 
+    /* Same fixed right column as desktop (Nav header icons are hidden on narrow viewports). */
     .floating-links {
-      display: none;
+      right: max(0px, env(safe-area-inset-right, 0px));
+      top: max(calc(22vh - 3rem), calc(env(safe-area-inset-top, 0px) + 0.5rem));
+      gap: 0.35rem;
+      z-index: 55;
+    }
+
+    .icon-link {
+      width: 44px;
+      height: 44px;
+      border-radius: 8px 0 0 8px;
     }
   }
 </style>

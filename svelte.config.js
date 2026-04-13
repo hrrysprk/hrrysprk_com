@@ -17,10 +17,10 @@ const config = {
 			base: ''
 		},
 		prerender: {
-			entries: ['*', '/resume.pdf'],
+			entries: ['*'],
 			handleHttpError: ({ path }) => {
-				// Allow missing assets (images, resume) during prerender
-				if (path.includes('/images/') || path.endsWith('/resume.pdf')) {
+				// Allow missing images during prerender
+				if (path.includes('/images/')) {
 					return;
 				}
 				throw new Error(`404 ${path}`);

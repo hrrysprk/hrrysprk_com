@@ -23,9 +23,8 @@ jobs:
         with:
           node-version: 20
           cache: npm
+      # Resume: edit and commit static/resume.pdf only — nothing copies over it in CI.
       - run: npm ci
-      - name: Copy resume PDF to static
-        run: cp "info-docs/all_eyes_on_me_BI_v5.pdf" "static/resume.pdf"
       - run: npm run build
       - uses: actions/upload-pages-artifact@v3
         with:

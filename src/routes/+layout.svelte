@@ -3,6 +3,7 @@
   import '../app.css';
   import Nav from '$lib/components/Nav.svelte';
   import Starfield from '$lib/components/Starfield.svelte';
+  import { APP_VERSION, SITE_OWNER } from '$lib/constants';
 
   let { children } = $props();
 
@@ -35,7 +36,7 @@
   </main>
 
   <footer>
-    <p>&copy; {new Date().getFullYear()} Harpreet Singh</p>
+    <p>&copy; {new Date().getFullYear()} {SITE_OWNER} · v{APP_VERSION}</p>
   </footer>
 </div>
 

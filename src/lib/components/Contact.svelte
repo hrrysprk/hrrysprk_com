@@ -1,3 +1,6 @@
+<script lang="ts">
+  import { CONTACT, MAP_EMBED_URL } from '$lib/constants';
+</script>
 <section id="contact">
   <h2>Contact</h2>
   <div class="inner">
@@ -10,7 +13,7 @@
         </div>
         <div class="info">
           <span class="label">Location</span>
-          <span class="value">Vancouver, BC, Canada</span>
+          <span class="value">{CONTACT.location}</span>
         </div>
       </div>
       <div class="card-row">
@@ -21,7 +24,7 @@
         </div>
         <div class="info">
           <span class="label">Email</span>
-          <a href="mailto:hrrysprk@gmail.com" class="value link">hrrysprk@gmail.com</a>
+          <a href="mailto:{CONTACT.email}" class="value link">{CONTACT.email}</a>
         </div>
       </div>
       <div class="card-row">
@@ -32,7 +35,7 @@
         </div>
         <div class="info">
           <span class="label">GitHub</span>
-          <a href="https://github.com/hrrysprk" target="_blank" rel="noopener noreferrer" class="value link">github.com/hrrysprk</a>
+          <a href={CONTACT.githubUrl} target="_blank" rel="noopener noreferrer" class="value link">{CONTACT.githubLabel}</a>
         </div>
       </div>
       <div class="card-row">
@@ -43,14 +46,14 @@
         </div>
         <div class="info">
           <span class="label">LinkedIn</span>
-          <a href="https://linkedin.com/in/hrrysprk" target="_blank" rel="noopener noreferrer" class="value link">linkedin.com/in/hrrysprk</a>
+          <a href={CONTACT.linkedinUrl} target="_blank" rel="noopener noreferrer" class="value link">{CONTACT.linkedinLabel}</a>
         </div>
       </div>
     </div>
     <div class="map-col">
       <iframe
         title="Location map — Vancouver, BC"
-        src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d83327.34088292407!2d-123.19394!3d49.257784!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x548673f143a94fb3%3A0xbb9196ea9b81f38b!2sVancouver%2C%20BC!5e0!3m2!1sen!2sca!4v1700000000000"
+        src={MAP_EMBED_URL}
         width="100%"
         height="100%"
         style="border:0; width:100%; height:100%; display:block;"

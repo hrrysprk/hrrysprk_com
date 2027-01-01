@@ -16,13 +16,13 @@
 
   const pad = 50;
   /** Extra top inset so tall bubbles are less likely to leave the viewBox (force can push nodes up). */
-  const padTop = pad + 96;
+  const padTop = pad + 128;
   const ratingToRadius: Record<number, number> = { 1: 18, 2: 24, 3: 30, 4: 38, 5: 46 };
 
   const clusterPositions = [
     { xFrac: 0.45, yFrac: 0.04 },  // Programming
     { xFrac: 0.86, yFrac: 0.1 },  // Bioinformatics
-    { xFrac: 0.93, yFrac: 0.68 },  // Genomic Resources & Annotation
+    { xFrac: 0.93, yFrac: 0.58 },  // Genomic Resources & Annotation
     { xFrac: 0.8, yFrac: 0.88 },  // Machine Learning
     { xFrac: 0.5, yFrac: 0.99 },  // Data Engineering
     { xFrac: 0.14, yFrac: 0.22 },  // Cloud & Infra
@@ -268,6 +268,7 @@
       const pos = positions[i] || { xFrac: 0.5, yFrac: 0.5 };
       return {
         name: cat.name, color: cat.color, labelColor: cat.labelColor,
+        cloudOffset: cat.cloudOffset ?? 0,
         x: inset.left + (w - inset.left - inset.right) * pos.xFrac,
         y: inset.top + (h - inset.top - inset.bottom) * pos.yFrac
       };
@@ -281,7 +282,7 @@
   }
   function getLabelStartOffset(name: string) {
     /* Path runs outer→center on the left (higher % = nearer center); center→outer on the right (lower % = nearer center). */
-    if (name === 'Programming') return '57%';
+    if (name === 'Programming') return '61%';
     if (name === 'Cloud & Infra') return '62%';
     if (name === 'Bioinformatics') return '38%';
     if (name === 'Genomic Resources & Annotation') return '53%';
@@ -416,7 +417,7 @@
         {@const dx = cat.x - width / 2}
         {@const dy = cat.y - height / 2}
         {@const dlen = Math.hypot(dx, dy) || 1}
-        {@const tipExt = cat.name === 'Programming' ? 36 : 0}
+        {@const tipExt = cat.name === 'Programming' ? cat.cloudOffset : 0}
         {@const tipX = cat.x + (dx / dlen) * tipExt}
         {@const tipY = cat.y + (dy / dlen) * tipExt}
         {@const qx = width / 2 + (cat.x - width / 2) * 0.4}

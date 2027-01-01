@@ -1,10 +1,11 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { lexisEntries, lexisMarkers } from '$lib/data/lexis';
+  import { lexisEntries, lexisMarkers, type LexisSegment } from '$lib/data/lexis';
 
   let svgEl: SVGSVGElement;
   let width = $state(800);
   let hoveredIndex = $state(-1);
+  let hoveredSegment = $state(0);
 
   const typeColors: Record<string, string> = {
     education: '#31688e',
@@ -16,42 +17,41 @@
   const minYear = 2012;
   const maxYear = 2027;
   const barHeight = 22;
-  const barGap = 6;
   /** Readable timeline width when the viewport column is very narrow (horizontal scroll). */
-  const minPlotOuterWidth = 500;
+  const minPlotOuterWidth = 300;
 
-  // Sort entries by start date
-  const sorted = [...lexisEntries].sort(
-    (a, b) => new Date(a.startDate).getTime() - new Date(b.startDate).getTime()
-  );
+  const rows = lexisEntries;
 
-  /** Mobile: no left column for row titles — labels sit above each bar */
+  /** Narrow screens: looser rows, and extra right padding for the floating icons. */
   let ganttMobile = $derived(width < 560);
-
+  /** No left label column: every row title sits above its bar, at all widths. */
   let margin = $derived.by(() => {
     const compact = width < 560;
     return {
       top: compact ? 44 : 60,
-      right: compact ? 8 : 2,
+      right: compact ? 56 : 8,
       bottom: compact ? 56 : 70,
-      left: compact ? 10 : 170
+      left: 28
     };
   });
-
-  let innerBarGap = $derived(ganttMobile ? 20 : barGap);
-  let labelBandAbove = $derived(ganttMobile ? 18 : 0);
+  const innerBarGap = 26;
+  const labelBandAbove = 18;
+  /** Phone: start rows below the rotated relocation label so titles never collide with it. */
+  let rowsOffset = $derived(ganttMobile ? 72 : 0);
   let rowStride = $derived(barHeight + innerBarGap + labelBandAbove);
 
-  let chartHeight = $derived(margin.top + sorted.length * rowStride + margin.bottom);
+  let chartHeight = $derived(
+    margin.top + rowsOffset + rows.length * rowStride + margin.bottom
+  );
 
   /** Fewer year ticks when the drawable width is tight */
   let sparseYearTicks = $derived(width < 520);
 
-  let rowLabelFontSize = $derived(width < 540 ? 10 : 11.5);
+  let rowLabelFontSize = $derived(ganttMobile ? 9.25 : 11);
 
   function xScale(date: string): number {
     const d = new Date(date);
-    const year = d.getFullYear() + d.getMonth() / 12;
+    const year = d.getUTCFullYear() + d.getUTCMonth() / 12;
     const m = margin;
     return m.left + ((year - minYear) / (maxYear - minYear)) * (width - m.left - m.right);
   }
@@ -61,9 +61,13 @@
     return year % 2 === 0 || year === minYear || year === maxYear;
   }
 
+  function formatRange(entry: LexisSegment): string {
+    const end = entry.ongoing ? 'Present' : formatDate(entry.endDate);
+    return `${formatDate(entry.startDate)} — ${end}`;
+  }
   function formatDate(dateStr: string): string {
     const d = new Date(dateStr);
-    return d.toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
+    return d.toLocaleDateString('en-US', { month: 'short', year: 'numeric', timeZone: 'UTC' });
   }
 
   /** Vertical anchor for rotated marker labels (desktop Canada needs room above y=0 once text is ~90px half-span). */
@@ -142,73 +146,61 @@
       {/if}
     {/each}
 
-    <!-- Gantt bars -->
-    {#each sorted as entry, i}
-      {@const blockTop = margin.top + i * rowStride}
+    <!-- Gantt rows: one label per row, one bar per segment -->
+    {#each rows as entry, i}
+      {@const blockTop = margin.top + rowsOffset + i * rowStride}
       {@const y = blockTop + labelBandAbove}
-      {@const x1 = xScale(entry.startDate)}
-      {@const x2 = xScale(entry.endDate)}
-      {@const barW = Math.max(x2 - x1, 4)}
+      {@const spanStart = xScale(entry.segments[0].startDate)}
+      {@const spanEnd = xScale(entry.segments[entry.segments.length - 1].endDate)}
       {@const isHovered = hoveredIndex === i}
-      {@const labelCenterX = Math.max(
-        margin.left + 4,
-        Math.min(width - margin.right - 4, x1 + barW / 2)
+      {@const labelHalfWidth = (entry.label.length * rowLabelFontSize * 0.52) / 2}
+      {@const labelCenterX = Math.min(
+        Math.max((spanStart + spanEnd) / 2, margin.left + labelHalfWidth),
+        width - margin.right - labelHalfWidth
       )}
-
-      {#if ganttMobile}
-        <text
-          x={labelCenterX}
-          y={blockTop + 12}
-          fill={isHovered ? typeColors[entry.type] : 'rgba(200, 200, 215, 0.88)'}
-          font-size="9.25"
-          text-anchor="middle"
-          font-family="var(--font-body)"
-          font-weight="500"
-          style="transition: fill 0.15s ease;"
-        >{entry.label}</text>
-      {:else}
-        <text
-          x={margin.left - 10}
-          y={y + barHeight / 2 + 4}
-          fill={isHovered ? typeColors[entry.type] : '#8888a0'}
-          font-size={rowLabelFontSize}
-          text-anchor="end"
-          font-family="var(--font-body)"
-          style="transition: fill 0.15s ease;"
-        >{entry.label}</text>
-      {/if}
-
-      <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
-      <rect
-        x={x1}
-        {y}
-        width={barW}
-        height={barHeight}
-        rx="4"
-        fill={typeColors[entry.type]}
-        opacity={isHovered ? 0.95 : 0.6}
-        style="transition: opacity 0.15s ease; cursor: pointer;"
-        role="img"
-        aria-label="{entry.label}: {formatDate(entry.startDate)} to {formatDate(entry.endDate)}"
-        onmouseenter={() => hoveredIndex = i}
-        onmouseleave={() => hoveredIndex = -1}
-        onfocus={() => hoveredIndex = i}
-        onblur={() => hoveredIndex = -1}
-        tabindex="0"
-      />
-
-      {#if isHovered}
-        <text
-          x={x1 + barW / 2}
-          y={ganttMobile ? blockTop + 2 : y - 5}
+      <text
+        x={labelCenterX}
+        y={blockTop + 12}
+        fill={isHovered ? typeColors[entry.type] : 'rgba(200, 200, 215, 0.88)'}
+        font-size={rowLabelFontSize}
+        text-anchor="middle"
+        font-family="var(--font-body)"
+        font-weight="500"
+        style="transition: fill 0.15s ease;"
+      >{entry.label}</text>
+      {#each entry.segments as segment, si}
+        {@const x1 = xScale(segment.startDate)}
+        {@const barW = Math.max(xScale(segment.endDate) - x1, 4)}
+        <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+        <rect
+          x={x1}
+          {y}
+          width={barW}
+          height={barHeight}
+          rx="4"
           fill={typeColors[entry.type]}
-          font-size="9.5"
-          text-anchor="middle"
-          font-family="var(--font-mono)"
-        >{formatDate(entry.startDate)} — {formatDate(entry.endDate)}</text>
-      {/if}
+          opacity={isHovered ? 0.95 : 0.6}
+          style="transition: opacity 0.15s ease; cursor: pointer;"
+          role="img"
+          aria-label="{entry.label}: {formatRange(segment)}"
+          onmouseenter={() => { hoveredIndex = i; hoveredSegment = si; }}
+          onmouseleave={() => hoveredIndex = -1}
+          onfocus={() => { hoveredIndex = i; hoveredSegment = si; }}
+          onblur={() => hoveredIndex = -1}
+          tabindex="0"
+        />
+        {#if isHovered && hoveredSegment === si}
+          <text
+            x={Math.min(Math.max(x1 + barW / 2, margin.left + 50), width - margin.right - 50)}
+            y={blockTop + 2}
+            fill={typeColors[entry.type]}
+            font-size="9.5"
+            text-anchor="middle"
+            font-family="var(--font-mono)"
+          >{formatRange(segment)}</text>
+        {/if}
+      {/each}
     {/each}
-
     <!-- Markers after bars so rotated labels are not covered by bar fills -->
     {#each lexisMarkers as marker}
       {@const markerX = xScale(marker.date)}
@@ -268,7 +260,6 @@
     {/each}
   </svg>
   </div>
-  <p class="disclaimer">Displaying relevant education, research, and professional experience.</p>
   <div class="disclaimer-gap" aria-hidden="true"></div>
 </div>
 
@@ -322,20 +313,11 @@
   .chart-scroll svg {
     display: block;
     width: 100%;
-    min-width: 500px;
+    min-width: 300px;
     height: auto;
     overflow: visible;
   }
 
-  .disclaimer {
-    color: rgba(255, 255, 255, 0.82);
-    font-size: 0.92rem;
-    font-style: normal;
-    font-weight: 500;
-    opacity: 0.95;
-    margin-top: -0.35rem;
-    margin-bottom: 0;
-  }
 
   .disclaimer-gap {
     display: block;

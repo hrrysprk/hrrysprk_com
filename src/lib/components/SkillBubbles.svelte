@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { skillCategories } from '$lib/data/skills';
+  import { skillCategories, type Skill } from '$lib/data/skills';
   import { forceSimulation, forceX, forceY, forceCollide, forceManyBody } from 'd3-force';
 
   let svgEl: SVGSVGElement;
@@ -16,17 +16,18 @@
 
   const pad = 50;
   /** Extra top inset so tall bubbles are less likely to leave the viewBox (force can push nodes up). */
-  const padTop = pad + 52;
+  const padTop = pad + 96;
   const ratingToRadius: Record<number, number> = { 1: 18, 2: 24, 3: 30, 4: 38, 5: 46 };
 
   const clusterPositions = [
-    { xFrac: 0.388, yFrac: -0.04 },  // Programming — slightly above band (branch, label, bubbles share anchor)
-    { xFrac: 0.86, yFrac: 0.04 },  // Bioinformatics — nudged upward (branch + bubbles share anchor)
-    { xFrac: 0.96, yFrac: 0.55 },  // Genomic Resources — right middle
-    { xFrac: 0.72, yFrac: 0.89 },  // ML & Data — moved farther outward
-    { xFrac: 0.14, yFrac: 0.22 },  // Cloud & Infra — nudged slightly toward center
-    { xFrac: 0.10, yFrac: 0.55 },  // Visualization — left middle
-    { xFrac: 0.22, yFrac: 0.85 },  // Statistics — bottom left
+    { xFrac: 0.45, yFrac: 0.04 },  // Programming
+    { xFrac: 0.86, yFrac: 0.1 },  // Bioinformatics
+    { xFrac: 0.93, yFrac: 0.68 },  // Genomic Resources & Annotation
+    { xFrac: 0.8, yFrac: 0.88 },  // Machine Learning
+    { xFrac: 0.5, yFrac: 0.99 },  // Data Engineering
+    { xFrac: 0.14, yFrac: 0.22 },  // Cloud & Infra
+    { xFrac: 0.10, yFrac: 0.55 },  // Visualization
+    { xFrac: 0.2, yFrac: 0.86 },  // Statistics
   ];
 
   /**
@@ -35,12 +36,13 @@
    */
   const clusterPositionsNarrow = [
     { xFrac: 0.38, yFrac: 0.05 },
-    { xFrac: 0.82, yFrac: 0.19 },
-    { xFrac: 0.22, yFrac: 0.33 },
-    { xFrac: 0.78, yFrac: 0.46 },
-    { xFrac: 0.2, yFrac: 0.6 },
-    { xFrac: 0.7, yFrac: 0.74 },
-    { xFrac: 0.5, yFrac: 0.88 },
+    { xFrac: 0.82, yFrac: 0.17 },
+    { xFrac: 0.22, yFrac: 0.29 },
+    { xFrac: 0.78, yFrac: 0.4 },
+    { xFrac: 0.3, yFrac: 0.52 },
+    { xFrac: 0.7, yFrac: 0.64 },
+    { xFrac: 0.2, yFrac: 0.76 },
+    { xFrac: 0.5, yFrac: 0.99 },
   ];
 
   function chartInsets(_w: number, _h: number, narrow: boolean) {
@@ -66,49 +68,25 @@
     return Math.min(1.15, Math.max(0.98, 0.86 + w / 700));
   }
 
-  const genomicSizeAdjustments: Record<string, number> = {
-    GEO: 1.2,
-    Ensembl: 1.2,
-    ENA: 0.65,
-    'WashU Epigenome Browser': 0.8
-  };
-
-  /** Visual radius tier (stored skill rating unchanged; legend still reflects data). */
-  function radiusFromTier(catName: string, skillName: string, ratingTier: number): number {
-    let r = ratingToRadius[ratingTier] || 18;
-    if (catName === 'Bioinformatics' && skillName === 'HiCUP') {
-      r = Math.max(r, ratingToRadius[4] || 38);
-    }
-    return r;
+  /** Bubble radius from years of experience, with the per-skill tweak from skills.ts. */
+  function skillRadius(skill: Skill): number {
+    return (ratingToRadius[skill.rating] || 18) * (skill.sizeScale ?? 1);
   }
-
-  function bubbleRadius(catName: string, skill: { name: string; rating: number }, w: number): number {
-    const rScale = radiusScale(w);
-    const baseR = radiusFromTier(catName, skill.name, skill.rating);
-    const genomicBase = ratingToRadius[3] || 30;
-    const genomicAdjusted = genomicBase * (genomicSizeAdjustments[skill.name] || 1);
-    const rawR = catName === 'Genomic Resources' ? genomicAdjusted : baseR;
-    let r = rawR * rScale;
-    if (w >= narrowBreakpoint && (skill.name === 'Perl' || skill.name === 'SQL')) {
-      r *= 0.9;
-    }
-    return r;
+  function bubbleRadius(skill: Skill, w: number): number {
+    return skillRadius(skill) * radiusScale(w);
   }
-
-  /**
-   * Narrow static layout only: Programming bubble radii vs data ratings (legend still uses stored ratings).
-   * R → Python-sized; JavaScript → slightly below SQL/Perl tier; Perl uses data (same rating as SQL).
-   */
-  function mobileRadiusRating(catName: string, skillName: string, actualRating: number): number {
-    if (catName !== 'Programming') return actualRating;
-    if (skillName === 'R') return 5;
-    if (skillName === 'JavaScript') return 3;
-    return actualRating;
+  /** Label lines: split on spaces, and after "/" so long names wrap inside the bubble. */
+  function labelLines(name: string): string[] {
+    return name
+      .trim()
+      .split(/\s+/)
+      .flatMap((word) => word.split(/(?<=\/)/))
+      .flatMap((part) => (part.length > 10 ? part.split(/(?<=-)/) : [part]));
   }
 
   /** Minimum radius so the longest word / line block fits at ~mono widths (narrow static layout). */
   function minRadiusForLabel(skillName: string, canvasW: number): number {
-    const words = skillName.trim().split(/\s+/);
+    const words = labelLines(skillName);
     const longest = Math.max(1, ...words.map((x) => x.length));
     const lineCount = words.length;
     const fs = 10;
@@ -139,13 +117,8 @@
     /** Space reserved above each cluster for the category caption. */
     const labelSlot = Math.round(22 * sp);
 
-    function rawR(catName: string, skill: { name: string; rating: number }): number {
-      const effRating = mobileRadiusRating(catName, skill.name, skill.rating);
-      const baseR = radiusFromTier(catName, skill.name, effRating);
-      const genomicBase = ratingToRadius[3] || 30;
-      const genomicAdjusted = genomicBase * (genomicSizeAdjustments[skill.name] || 1);
-      const raw = catName === 'Genomic Resources' ? genomicAdjusted : baseR;
-      return raw * mobileScale;
+    function rawR(skill: Skill): number {
+      return skillRadius(skill) * mobileScale;
     }
 
     const sectionGap = Math.round(32 * sp);
@@ -169,7 +142,7 @@
 
       const skills = cat.skills;
       const n = skills.length;
-      let radii = skills.map((s) => Math.max(rawR(cat.name, s), minRadiusForLabel(s.name, w)));
+      let radii = skills.map((s) => Math.max(rawR(s), minRadiusForLabel(s.name, w)));
 
       for (let attempt = 0; attempt < 14; attempt++) {
         const maxR = Math.max(...radii, 11);
@@ -193,7 +166,7 @@
           const si = row * cols + col;
           if (si >= n) break;
           const r = radii[si];
-          const lineCount = skills[si].name.trim().split(/\s+/).length;
+          const lineCount = labelLines(skills[si].name).length;
           const fs = r > 28 ? 11.25 : r > 22 ? 10.25 : 9.25;
           const textBlock = lineCount * fs * 1.2;
           rh = Math.max(rh, 2 * r + Math.max(Math.round(10 * sp), textBlock - r * 1.05));
@@ -248,8 +221,12 @@
     const innerH = h - inset.top - inset.bottom;
     skillCategories.forEach((cat, ci) => {
       const pos = positions[ci] || { xFrac: 0.5, yFrac: 0.5 };
-      const cx = inset.left + (w - inset.left - inset.right) * pos.xFrac;
-      const cy = inset.top + innerH * pos.yFrac;
+      const branchX = inset.left + (w - inset.left - inset.right) * pos.xFrac;
+      const branchY = inset.top + innerH * pos.yFrac;
+      const out = narrow ? 0 : cat.cloudOffset ?? 0;
+      const dist = Math.hypot(branchX - w / 2, branchY - h / 2) || 1;
+      const cx = branchX + ((branchX - w / 2) / dist) * out;
+      const cy = branchY + ((branchY - h / 2) / dist) * out;
       const nSkills = cat.skills.length;
       cat.skills.forEach((skill, si) => {
         let cxUse = cx;
@@ -269,7 +246,7 @@
           tgt = Math.round(tgtJ * 1.38);
           init = Math.round(initJ * 1.28);
         }
-        const r = bubbleRadius(cat.name, skill, w);
+        const r = bubbleRadius(skill, w);
         result.push({
           id: `${cat.name}-${skill.name}`, skill: skill.name,
           rating: skill.rating, category: cat.name, color: cat.color,
@@ -297,11 +274,18 @@
     });
   }
 
+  /** Branch caption size: shrinks with the chart width, and for long names. */
+  function branchLabelSize(name: string, w: number): number {
+    const base = Math.min(13, Math.max(9, w / 67));
+    return name.length > 20 ? base * 0.88 : base;
+  }
   function getLabelStartOffset(name: string) {
     /* Path runs outer→center on the left (higher % = nearer center); center→outer on the right (lower % = nearer center). */
-    if (name === 'Programming') return '64%';
+    if (name === 'Programming') return '57%';
     if (name === 'Cloud & Infra') return '62%';
     if (name === 'Bioinformatics') return '38%';
+    if (name === 'Genomic Resources & Annotation') return '53%';
+    if (name === 'Data Engineering') return '44%';
     return '45%';
   }
 
@@ -330,7 +314,7 @@
       if (svgEl?.parentElement) {
         width = svgEl.parentElement.clientWidth;
         if (width >= narrowBreakpoint) {
-          height = Math.max(680, width * 0.78);
+          height = Math.max(760, width * 0.85);
         }
         /* Narrow SVG height comes from computeStaticMobileLayout (stacked categories). */
       }
@@ -470,7 +454,7 @@
         stroke={cat.labelColor} stroke-width="1.5" stroke-dasharray="8 5"
         opacity="0.6" fill="none"
       />
-      <text font-size="13" fill={cat.labelColor} opacity="0.85"
+      <text font-size={branchLabelSize(cat.name, width)} fill={cat.labelColor} opacity="0.85"
         font-family="var(--font-display)" font-weight="600"
         letter-spacing="0.04em"
         dy={cat.name === 'Programming' ? '-9' : '-8'}
@@ -515,14 +499,15 @@
 
     <!-- Skill bubbles -->
     {#each nodes as node}
-      {@const labelWords = node.skill.trim().split(/\s+/)}
+      {@const labelWords = labelLines(node.skill)}
       {@const longestWord = Math.max(1, ...labelWords.map((x: string) => x.length))}
       {@const fsNarrowBase = node.r > 32 ? 12 : node.r > 24 ? 10.5 : 9.5}
       {@const fsNarrow = Math.max(
         7.8,
         Math.min(fsNarrowBase, (node.r * 1.42) / Math.max(longestWord * 0.5, 0.01))
       )}
-      {@const fsWide = node.r > 32 ? 13 : node.r > 22 ? 11 : 9.5}
+      {@const fsWideBase = node.r > 32 ? 13 : node.r > 22 ? 11 : 9.5}
+      {@const fsWide = Math.min(fsWideBase, (node.r * 1.85) / (longestWord * 0.6))}
       {@const fsNum = narrowLayout ? fsNarrow : fsWide}
       {@const linePx = fsNum * 1.14}
       {@const blockTop = node.y - ((labelWords.length - 1) * linePx) / 2}
@@ -530,7 +515,7 @@
         <circle cx={node.x} cy={node.y} r={node.r}
           fill={node.color} opacity="1"
           stroke={node.color} stroke-width="1.5" stroke-opacity="1" />
-        {#if narrowLayout && labelWords.length > 1}
+        {#if labelWords.length > 1}
           <text
             fill="var(--color-text-primary)"
             font-size={fsNum}

@@ -1,7 +1,9 @@
 /** Site-wide constants. Import from here instead of hard-coding values. */
-import pkg from '../../package.json';
 
-export const APP_VERSION: string = pkg.version;
+/** Injected from package.json by vite.config.ts. */
+declare const __APP_VERSION__: string;
+
+export const APP_VERSION: string = __APP_VERSION__;
 export const SITE_OWNER = 'Harpreet Singh';
 export const SITE_URL = 'https://hrrysprk.com';
 

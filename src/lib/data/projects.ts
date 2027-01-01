@@ -8,7 +8,7 @@ export const projects: Project[] = [
     highlights: [
       'Novel CSAA algorithm derived from protein solvent-accessible surface area (SASA)',
       'Renders 225 Mb of chromosome 1 in real-time using Three.js and WebGL',
-      'Deployed as a zero-dependency static app on GitHub Pages'
+      'Deployed as a static app with no backend on GitHub Pages'
     ],
     stack: ['TypeScript', 'Three.js', 'Vite', 'D3.js', 'lil-gui'],
     tags: ['visualization', 'bioinformatics', 'frontend'],
@@ -36,17 +36,49 @@ export const projects: Project[] = [
   {
     id: 'spacegen',
     title: 'spaceGen',
-    description: 'End-to-end single-cell multiome ML pipeline analyzing NASA OSDR spaceflight data to characterize how microgravity rewires gene expression in brain tissue.',
+    description: 'End-to-end single-nucleus RNA-seq and ML pipeline analyzing NASA OSDR spaceflight data from mouse brain.',
     highlights: [
-      'Hexagonal architecture with bronze/silver/gold medallion data layers',
-      'XGBoost and scikit-learn classifiers with full MLflow experiment tracking',
-      'MuData gold layer enables future snATAC-seq integration without refactoring'
+      '27,968 nuclei and 67 cell types, with bronze/silver/gold data layers',
+      'Pseudobulk Elastic Net, Random Forest and XGBoost with leave-one-sample-out CV, tracked in MLflow',
+      'Hexagonal architecture ready for future snATAC-seq integration'
     ],
     stack: ['Python', 'Scanpy', 'AnnData', 'MuData', 'scikit-learn', 'XGBoost', 'MLflow', 'PyArrow'],
     tags: ['machine-learning', 'single-cell', 'bioinformatics', 'genomics'],
     thumbnail: '/images/SpaceGen.png',
     repoUrl: 'https://github.com/hrrysprk/spaceGen',
     miniViz: { type: 'line', values: [18, 22, 29, 35, 47, 52, 66], accent: '#fde725' },
+    primary: true
+  },
+  {
+    id: 'api-classification',
+    title: 'Transformer ML: API Security Classification',
+    description: 'NLP pipeline classifying API endpoints for security, built for a cybersecurity industry partner as my UBC MDS capstone.',
+    highlights: [
+      'Embedded ~5.7K samples with CodeBERT, MiniLM and TinyBERT',
+      'Explored endpoint structure with UMAP and HDBSCAN',
+      'Benchmarked transformer embeddings against a TF-IDF baseline'
+    ],
+    stack: ['Python', 'CodeBERT', 'MiniLM', 'TinyBERT', 'UMAP', 'HDBSCAN', 'scikit-learn'],
+    tags: ['machine-learning', 'nlp', 'security'],
+    thumbnail: '/images/api_classification.png',
+    miniViz: { type: 'bars', values: [22, 31, 38, 47, 55, 64], accent: '#00d4ff' },
+    primary: true
+  },
+  {
+    id: 'minescope',
+    title: 'MineScope',
+    description: 'Maps microbial community activity onto the terrain and soil chemistry of a mine site to study acid mine drainage (LiDAR and soil data are simulated).',
+    highlights: [
+      'Nextflow pipeline from FASTQ through MEGAHIT assembly to MetaPathways annotation',
+      'Bronze/silver/gold data layers with Pydantic validation and Polars',
+      'Live dashboard joining all three data streams across 2,505 grid cells'
+    ],
+    stack: ['Nextflow', 'Python', 'Polars', 'Pydantic', 'Docker', 'Wave'],
+    tags: ['bioinformatics', 'pipelines', 'visualization'],
+    thumbnail: '/images/MineScope.png',
+    liveUrl: 'https://hrrysprk.github.io/MineScope/',
+    repoUrl: 'https://github.com/hrrysprk/MineScope',
+    miniViz: { type: 'line', values: [16, 25, 33, 41, 52, 60, 68], accent: '#ff9f43' },
     primary: true
   },
   {

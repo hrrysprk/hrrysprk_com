@@ -6,19 +6,29 @@
   import ProjectCard from './ProjectCard.svelte';
 
   const allTags = ['all', ...Array.from(new Set(projects.flatMap((p) => p.tags))).sort()];
-  const featuredProjectIds = ['genbrowser', 'chromapipe', 'spacegen', 'policylens', 'cne-gene-expression'];
+  const featuredProjectIds = [
+    'genbrowser',
+    'chromapipe',
+    'spacegen',
+    'api-classification',
+    'minescope',
+    'policylens'
+  ];
   const secondaryProjectIds = [
     'neural-network-gene-length',
     'gene-expression-prediction',
     'web-dashboard-3d-genome',
     'sleep-disorder-analysis',
-    'behavioral-patterns'
+    'behavioral-patterns',
+    'cne-gene-expression'
   ];
   const thumbnailByProjectId: Record<string, string> = {
     genbrowser: 'GenBrowser.png',
     chromapipe: 'ChromApipe.png',
     spacegen: 'SpaceGen.png',
     policylens: 'PolicyLens.png',
+    'api-classification': 'api_classification.png',
+    minescope: 'MineScope.png',
     'neural-network-gene-length': 'pytorch_gene_length.png',
     'gene-expression-prediction': 'biological_vs_physical.png',
     'web-dashboard-3d-genome': '3D_genome_organization.png',

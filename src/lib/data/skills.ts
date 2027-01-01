@@ -16,7 +16,7 @@ export interface SkillCategory {
 }
 
 export const skillCategories: SkillCategory[] = [
-  { name: 'Programming', color: '#0a3a4a', labelColor: '#00d4ff', cloudOffset: 52, skills: [
+  { name: 'Programming', color: '#0a3a4a', labelColor: '#00d4ff', cloudOffset: 116, skills: [
     { name: 'Python', rating: 5 }, { name: 'R', rating: 4 }, { name: 'SQL', rating: 4 },
     { name: 'Bash', rating: 4 }, { name: 'JavaScript', rating: 2 }, { name: 'Groovy', rating: 2 }, { name: 'Perl', rating: 2 }
   ]},

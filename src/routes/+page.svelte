@@ -13,7 +13,7 @@
 
 <div class="bento-grid">
   <!-- About -->
-  <div class="bento-card card-olive col-4">
+  <div class="bento-card card-olive col-4 about-card">
     <About />
   </div>
 
@@ -49,6 +49,17 @@
 </div>
 
 <style>
+  /* Desktop: card runs from just above the title to the "Years of experience"
+     label. Skills column padding (2rem max) and the legend's 0.25rem offset
+     set the margins. */
+  @media (min-width: 1025px) {
+    .about-card {
+      --col-pad: clamp(1.25rem, 2.5vw, 2rem);
+      padding-top: 0.75rem;
+      margin-top: calc(var(--col-pad) - 0.75rem);
+      margin-bottom: calc(var(--col-pad) + 0.25rem);
+    }
+  }
   .contact-lift {
     margin-top: 0;
     align-self: start;

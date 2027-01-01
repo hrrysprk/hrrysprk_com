@@ -2,8 +2,8 @@
   import { onMount } from 'svelte';
 
   const kpis = [
-    { value: 5, suffix: '+', label: 'Years in Research' },
-    { value: 6, suffix: '+', label: 'Years in Education' },
+    { value: 5, suffix: '+', label: 'Years in Research & Software' },
+    { value: 130, suffix: '×', label: 'Pipeline Speedup' },
     { value: 3, suffix: '', label: 'Peer-Reviewed Publications' },
     { value: 10, suffix: '+', label: 'Projects' }
   ];

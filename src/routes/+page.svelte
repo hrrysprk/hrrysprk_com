@@ -28,7 +28,7 @@
   </div>
 
   <!-- Timeline — wider left -->
-  <div class="col-7" style="padding: clamp(1.25rem, 2.5vw, 2rem);">
+  <div class="col-7 timeline-col">
     <Timeline />
   </div>
 
@@ -59,6 +59,11 @@
       margin-top: calc(var(--col-pad) - 0.75rem);
       margin-bottom: calc(var(--col-pad) + 0.25rem);
     }
+  }
+  /* Tight bottom padding: the Timeline column ends right under the Gantt labels. */
+  .timeline-col {
+    padding: clamp(1.25rem, 2.5vw, 2rem);
+    padding-bottom: 0.5rem;
   }
   .contact-lift {
     margin-top: 0;

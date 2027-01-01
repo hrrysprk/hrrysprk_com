@@ -29,9 +29,9 @@
     const compact = width < 560;
     return {
       top: compact ? 44 : 60,
-      right: compact ? 56 : 8,
-      bottom: compact ? 56 : 70,
-      left: 28
+      right: compact ? 56 : 0,
+      bottom: compact ? 56 : 40,
+      left: compact ? 28 : 0
     };
   });
   const innerBarGap = 26;
@@ -260,7 +260,6 @@
     {/each}
   </svg>
   </div>
-  <div class="disclaimer-gap" aria-hidden="true"></div>
 </div>
 
 <style>
@@ -303,9 +302,9 @@
   .chart-scroll {
     width: 100%;
     /* Vertical padding: overflow-x: auto makes overflow-y compute to auto in browsers, which was clipping the rotated marker text. */
-    padding-block: 2.25rem;
-    overflow-x: auto;
-    overflow-y: visible;
+    padding-block: 2.25rem 0.5rem;
+    /* Visible so the rotated first year label can hang over the left edge. */
+    overflow: visible;
     -webkit-overflow-scrolling: touch;
     overscroll-behavior-x: contain;
   }
@@ -319,11 +318,4 @@
   }
 
 
-  .disclaimer-gap {
-    display: block;
-    height: 5em;
-    font-size: 0.92rem;
-    line-height: 1;
-    background: transparent;
-  }
 </style>

@@ -26,8 +26,10 @@
     height: 100%;
   }
 
-  h2 {
+  section h2 {
     color: #ffffff;
+    font-size: 2.5rem;
+    letter-spacing: 0.03em;
     margin-bottom: var(--space-md);
   }
 
